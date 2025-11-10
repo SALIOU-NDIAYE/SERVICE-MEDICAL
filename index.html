@@ -1,0 +1,379 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Médical - Système de Suivi</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+<!-- Navigation -->
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="nav-brand">
+            <i class="fas fa-hospital"></i>
+            <h1>Service Médical</h1>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="#accueil" class="nav-link active"><i class="fas fa-home"></i> Accueil</a></li>
+            <li><a href="#patients" class="nav-link"><i class="fas fa-user-injured"></i> Patients</a></li>
+            <li><a href="#medecins" class="nav-link"><i class="fas fa-user-md"></i> Médecins</a></li>
+            <li><a href="#rendezvous" class="nav-link"><i class="fas fa-calendar-alt"></i> Rendez-vous</a></li>
+            <li><a href="#statistiques" class="nav-link"><i class="fas fa-chart-bar"></i> Statistiques</a></li>
+        </ul>
+    </div>
+</nav>
+
+<!-- Contenu Principal -->
+<main class="main-content">
+    <!-- Section Accueil -->
+    <section id="accueil" class="section active">
+        <div class="hero">
+            <h2>Bienvenue au Service Médical</h2>
+            <p>Gestion complète des patients, médecins et rendez-vous</p>
+            <div class="hero-stats">
+                <div class="stat-card">
+                    <i class="fas fa-user-injured"></i>
+                    <h3 id="stat-patients">0</h3>
+                    <p>Patients</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-user-md"></i>
+                    <h3 id="stat-medecins">0</h3>
+                    <p>Médecins</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-calendar-check"></i>
+                    <h3 id="stat-rendezvous">0</h3>
+                    <p>Rendez-vous</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <h3>Actions Rapides</h3>
+            <div class="actions-grid">
+                <button class="action-btn" onclick="showSection('patients')">
+                    <i class="fas fa-plus"></i>
+                    <span>Nouveau Patient</span>
+                </button>
+                <button class="action-btn" onclick="showSection('rendezvous')">
+                    <i class="fas fa-calendar-plus"></i>
+                    <span>Nouveau RDV</span>
+                </button>
+                <button class="action-btn" onclick="showSection('patients')">
+                    <i class="fas fa-list"></i>
+                    <span>Liste Patients</span>
+                </button>
+                <button class="action-btn" onclick="showSection('rendezvous')">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Agenda</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Patients -->
+    <section id="patients" class="section">
+        <div class="section-header">
+            <h2><i class="fas fa-user-injured"></i> Gestion des Patients</h2>
+            <button class="btn btn-primary" onclick="showPatientForm()">
+                <i class="fas fa-plus"></i> Nouveau Patient
+            </button>
+        </div>
+
+        <!-- Formulaire Patient -->
+        <div id="patient-form" class="form-container" style="display: none;">
+            <div class="form-card">
+                <h3 id="patient-form-title">Nouveau Patient</h3>
+                <form id="patientForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="patient-nom">Nom *</label>
+                            <input type="text" id="patient-nom" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="patient-prenom">Prénom *</label>
+                            <input type="text" id="patient-prenom" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="patient-email">Email *</label>
+                            <input type="email" id="patient-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="patient-telephone">Téléphone</label>
+                            <input type="tel" id="patient-telephone">
+                        </div>
+                        <div class="form-group">
+                            <label for="patient-date-naissance">Date de Naissance</label>
+                            <input type="date" id="patient-date-naissance">
+                        </div>
+                        <div class="form-group">
+                            <label for="patient-nss">N° Sécurité Sociale</label>
+                            <input type="text" id="patient-nss">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="patient-adresse">Adresse</label>
+                            <textarea id="patient-adresse" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                        <button type="button" class="btn btn-secondary" onclick="hidePatientForm()">Annuler</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Liste des Patients -->
+        <div class="table-container">
+            <div class="search-bar">
+                <input type="text" id="patient-search" placeholder="Rechercher un patient..." onkeyup="searchPatients()">
+                <i class="fas fa-search"></i>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Email</th>
+                        <th>Téléphone</th>
+                        <th>Date Naissance</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="patients-table-body">
+                    <!-- Les patients seront ajoutés dynamiquement -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="no-patients" class="empty-state" style="display: none;">
+                <i class="fas fa-user-slash"></i>
+                <p>Aucun patient enregistré</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Médecins -->
+    <section id="medecins" class="section">
+        <div class="section-header">
+            <h2><i class="fas fa-user-md"></i> Gestion des Médecins</h2>
+            <button class="btn btn-primary" onclick="showMedecinForm()">
+                <i class="fas fa-plus"></i> Nouveau Médecin
+            </button>
+        </div>
+
+        <!-- Formulaire Médecin -->
+        <div id="medecin-form" class="form-container" style="display: none;">
+            <div class="form-card">
+                <h3 id="medecin-form-title">Nouveau Médecin</h3>
+                <form id="medecinForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="medecin-nom">Nom *</label>
+                            <input type="text" id="medecin-nom" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="medecin-prenom">Prénom *</label>
+                            <input type="text" id="medecin-prenom" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="medecin-email">Email *</label>
+                            <input type="email" id="medecin-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="medecin-telephone">Téléphone</label>
+                            <input type="tel" id="medecin-telephone">
+                        </div>
+                        <div class="form-group">
+                            <label for="medecin-specialite">Spécialité *</label>
+                            <select id="medecin-specialite" required>
+                                <option value="">Choisir une spécialité</option>
+                                <option value="Cardiologie">Cardiologie</option>
+                                <option value="Pédiatrie">Pédiatrie</option>
+                                <option value="Dermatologie">Dermatologie</option>
+                                <option value="Gynécologie">Gynécologie</option>
+                                <option value="Neurologie">Neurologie</option>
+                                <option value="Ophtalmologie">Ophtalmologie</option>
+                                <option value="Orthopédie">Orthopédie</option>
+                                <option value="Psychiatrie">Psychiatrie</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                        <button type="button" class="btn btn-secondary" onclick="hideMedecinForm()">Annuler</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Liste des Médecins -->
+        <div class="table-container">
+            <div class="search-bar">
+                <input type="text" id="medecin-search" placeholder="Rechercher un médecin..." onkeyup="searchMedecins()">
+                <i class="fas fa-search"></i>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Email</th>
+                        <th>Téléphone</th>
+                        <th>Spécialité</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="medecins-table-body">
+                    <!-- Les médecins seront ajoutés dynamiquement -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="no-medecins" class="empty-state" style="display: none;">
+                <i class="fas fa-user-md"></i>
+                <p>Aucun médecin enregistré</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Rendez-vous -->
+    <section id="rendezvous" class="section">
+        <div class="section-header">
+            <h2><i class="fas fa-calendar-alt"></i> Gestion des Rendez-vous</h2>
+            <button class="btn btn-primary" onclick="showRendezVousForm()">
+                <i class="fas fa-plus"></i> Nouveau Rendez-vous
+            </button>
+        </div>
+
+        <!-- Formulaire Rendez-vous -->
+        <div id="rendezvous-form" class="form-container" style="display: none;">
+            <div class="form-card">
+                <h3 id="rendezvous-form-title">Nouveau Rendez-vous</h3>
+                <form id="rendezvousForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="rendezvous-patient">Patient *</label>
+                            <select id="rendezvous-patient" required>
+                                <option value="">Choisir un patient</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="rendezvous-medecin">Médecin *</label>
+                            <select id="rendezvous-medecin" required>
+                                <option value="">Choisir un médecin</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="rendezvous-date">Date *</label>
+                            <input type="date" id="rendezvous-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="rendezvous-heure">Heure *</label>
+                            <input type="time" id="rendezvous-heure" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="rendezvous-motif">Motif</label>
+                            <textarea id="rendezvous-motif" rows="3" placeholder="Raison de la consultation..."></textarea>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                        <button type="button" class="btn btn-secondary" onclick="hideRendezVousForm()">Annuler</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Liste des Rendez-vous -->
+        <div class="table-container">
+            <div class="filters">
+                <select id="rendezvous-filter" onchange="filterRendezVous()">
+                    <option value="all">Tous les rendez-vous</option>
+                    <option value="today">Aujourd'hui</option>
+                    <option value="week">Cette semaine</option>
+                    <option value="month">Ce mois</option>
+                </select>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Heure</th>
+                        <th>Patient</th>
+                        <th>Médecin</th>
+                        <th>Motif</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="rendezvous-table-body">
+                    <!-- Les rendez-vous seront ajoutés dynamiquement -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="no-rendezvous" class="empty-state" style="display: none;">
+                <i class="fas fa-calendar-times"></i>
+                <p>Aucun rendez-vous programmé</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Statistiques -->
+    <section id="statistiques" class="section">
+        <div class="section-header">
+            <h2><i class="fas fa-chart-bar"></i> Statistiques</h2>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card-large">
+                <h3>Patients par Tranche d'Âge</h3>
+                <div class="chart-container">
+                    <canvas id="ageChart"></canvas>
+                </div>
+            </div>
+            <div class="stat-card-large">
+                <h3>Répartition des Spécialités</h3>
+                <div class="chart-container">
+                    <canvas id="specialiteChart"></canvas>
+                </div>
+            </div>
+            <div class="stat-card-large">
+                <h3>Statut des Rendez-vous</h3>
+                <div class="chart-container">
+                    <canvas id="statutChart"></canvas>
+                </div>
+            </div>
+            <div class="stat-card-large">
+                <h3>Rendez-vous par Mois</h3>
+                <div class="chart-container">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Modals -->
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h3 id="modal-title">Confirmation</h3>
+        <p id="modal-message">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+        <div class="modal-actions">
+            <button id="modal-confirm" class="btn btn-danger">Confirmer</button>
+            <button id="modal-cancel" class="btn btn-secondary">Annuler</button>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
